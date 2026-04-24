@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guanapay</title>
+  <link rel="icon" href="img/logo.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body class="font-sans min-h-screen">
+  <header class="brand-gradient text-white py-4">
+    <div class="max-w-6xl mx-auto px-4 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <img src="img/logo.png" alt="Logo" class="w-10 h-10 object-contain">
+        <div>
+          <div class="font-semibold text-lg">Guanapay</div>
+          <div class="text-xs opacity-90">Control documental en intranet</div>
+        </div>
+      </div>
+      <button onclick="openModal()" class="px-4 py-2 rounded-lg bg-white/20 hover:bg-white/30 text-sm">Iniciar sesión</button>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12">
+    <div class="grid lg:grid-cols-2 gap-6 items-stretch">
+      <section class="glass-card rounded-2xl p-8">
+        <h1 class="text-5xl font-bold text-[#0D47A1] mb-4">Protege lo que importa</h1>
+        <p class="text-gray-600 text-lg mb-4">Detección. Alerta. Evidencia.</p>
+        <p class="text-gray-600 mb-6">
+          Guanapay protege documentos con Canary Tokens, control TLP y verificación de integridad SHA-512.
+        </p>
+        <button onclick="openModal()" class="btn-brand px-8 py-3 rounded-xl font-semibold">Acceder al sistema</button>
+      </section>
+
+      <section class="glass-card rounded-2xl p-8">
+        <h2 class="text-2xl font-bold text-[#0D47A1] mb-5">Flujo operativo</h2>
+        <ol class="space-y-3 text-gray-700">
+          <li>1. El administrador define usuarios y niveles TLP.</li>
+          <li>2. El usuario sube PDF y aplica nivel WHITE / GREEN / RED.</li>
+          <li>3. Guanapay calcula hash SHA-512, guarda original e incrusta token.</li>
+          <li>4. Se monitoriza la apertura y se registra evidencia.</li>
+          <li>5. Si hay acceso no autorizado o hash alterado, se revoca y cifra.</li>
+        </ol>
+      </section>
+    </div>
+  </main>
+
+  <footer class="text-center text-gray-500 text-sm py-6">
+    Guanapay © 2026 - By Gonzalo Casado Valcárcel & Amaia Echenagusia Muñoz
+  </footer>
+
+  <div id="loginModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl w-full max-w-md p-6 relative">
+      <button onclick="closeModal()" class="absolute top-3 right-3 text-gray-500 hover:text-black text-xl">×</button>
+      <h2 class="text-2xl font-bold text-[#0D47A1] mb-5 text-center">Iniciar sesión</h2>
+      <form id="loginForm" class="flex flex-col gap-3">
+        <input id="login_nombre" type="text" placeholder="Usuario" class="border rounded-lg px-4 py-3">
+        <input id="login_password" type="password" placeholder="Contraseña" class="border rounded-lg px-4 py-3">
+        <button type="submit" class="btn-brand py-3 rounded-lg font-semibold">Acceder</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    function openModal() {
+      document.getElementById("loginModal").classList.remove("hidden");
+    }
+    function closeModal() {
+      document.getElementById("loginModal").classList.add("hidden");
+    }
+
+    document.getElementById("loginModal").addEventListener("click", function (e) {
+      if (e.target === this) closeModal();
+    });
+
+    document.getElementById("loginForm").addEventListener("submit", async function(e){
+      e.preventDefault();
+      const nombre = document.getElementById("login_nombre").value;
+      const password = document.getElementById("login_password").value;
+      const res = await fetch('http://localhost:3000/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ nombre, password })
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || 'Error de autenticación');
+        return;
+      }
+
+      localStorage.setItem("id_usuario", data.id);
+      localStorage.setItem("rol", data.rol);
+      localStorage.setItem("nivel_tlp", data.nivel_tlp);
+
+      if (data.rol === "Admin") {
+        window.location.href = "admin.html";
+      } else {
+        window.location.href = "user.html";
+      }
+    });
+  </script>
+</body>
+</html>

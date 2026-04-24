@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guanapay - User</title>
+  <link rel="icon" href="img/logo.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="font-sans min-h-screen">
+
+<header class="brand-gradient text-white py-4">
+  <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3">
+      <img src="img/logo.png" class="w-10 h-10" alt="Logo">
+      <div>
+        <div class="font-semibold text-lg">Panel del Usuario</div>
+        <div class="text-xs opacity-85">Tokenización y trazabilidad de documentos</div>
+      </div>
+    </div>
+    <nav class="flex gap-2 text-sm flex-wrap">
+      <button onclick="showSection('incrustar')" id="btn-incrustar" class="px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30">Incrustar Token</button>
+      <button onclick="showSection('archivos')" id="btn-archivos" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Mis Documentos</button>
+      <button onclick="showSection('eventos')" id="btn-eventos" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Eventos</button>
+      <button onclick="showSection('agente')" id="btn-agente" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Registro Agente</button>
+    </nav>
+    <button onclick="openLogoutModal()" class="btn-danger px-4 py-2 rounded-lg text-sm">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6">
+  <section id="incrustar" class="section glass-card rounded-2xl p-6">
+    <h1 class="text-2xl font-bold text-[#0D47A1] mb-4">Incrustar Token</h1>
+    <div class="w-full max-w-2xl">
+      <p class="text-gray-600 mb-4">
+        Sube un PDF para incrustar un Canary Token y generar evidencia de trazabilidad.
+      </p>
+      <input type="file" id="fileInput" class="mb-4 w-full border p-2 rounded" accept="application/pdf">
+      <select id="nivel_tlp" class="border p-2 rounded w-full mb-4"></select>
+      <button onclick="subir()" class="btn-brand px-6 py-2 rounded-lg">
+        Incrustar Token
+      </button>
+    </div>
+  </section>
+
+  <section id="archivos" class="section hidden-section glass-card rounded-2xl p-6">
+    <h1 class="text-2xl font-bold text-[#0D47A1] mb-4">Mis Documentos</h1>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Nombre</th>
+            <th class="py-2">Hash</th>
+            <th class="py-2">Nivel TLP</th>
+            <th class="py-2">Token</th>
+            <th class="py-2">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tablaMisDocumentos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="eventos" class="section hidden-section glass-card rounded-2xl p-6">
+    <h1 class="text-2xl font-bold text-[#0D47A1] mb-4">Eventos de mis Archivos</h1>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Archivo</th>
+            <th class="py-2">IP</th>
+            <th class="py-2">Tipo</th>
+            <th class="py-2">Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="tablaMisEventos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="agente" class="section hidden-section glass-card rounded-2xl p-6">
+    <h1 class="text-2xl font-bold text-[#0D47A1] mb-4">Registro de agente local</h1>
+    <p class="text-sm text-gray-600 mb-4">
+      Este registro asocia tu equipo con tu usuario para que el servidor pueda solicitar verificaciones de hash periódicas.
+    </p>
+    <form id="agentRegisterForm" class="grid md:grid-cols-2 gap-3 max-w-3xl">
+      <input id="agent_hostname" type="text" placeholder="Hostname (ej. VM-USR-01)" class="border p-2 rounded" required>
+      <input id="agent_ip" type="text" placeholder="IP del equipo" class="border p-2 rounded" required>
+      <input id="agent_enroll" type="text" placeholder="Token de enrolamiento" class="border p-2 rounded md:col-span-2" required>
+      <button type="submit" class="btn-brand px-4 py-2 rounded-lg md:col-span-2">Registrar agente</button>
+    </form>
+    <p id="agentRegisterStatus" class="mt-3 text-sm text-gray-700"></p>
+  </section>
+</main>
+
+<!-- MODAL LOGOUT -->
+<div id="logoutModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+  <div class="glass-card p-6 rounded-xl w-full max-w-md text-center">
+    <h2 class="text-xl font-bold text-[#0D47A1] mb-4">
+      ¿Estás seguro/a?
+    </h2>
+    <p class="text-gray-600 mb-6">
+      Se volverá a la pantalla de inicio.
+    </p>
+    <div class="flex justify-center gap-4">
+      <button onclick="closeLogoutModal()" class="px-4 py-2 rounded-lg bg-gray-200">
+        Cancelar
+      </button>
+      <button onclick="logout()" class="btn-danger px-4 py-2 rounded-lg">
+        Salir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script>
+  function showSection(section) {
+    document.querySelectorAll(".section").forEach(s => s.classList.add("hidden-section"));
+    document.getElementById(section).classList.remove("hidden-section");
+    ["incrustar", "archivos", "eventos", "agente"].forEach(id => {
+      document.getElementById("btn-" + id).classList.remove("bg-white/20");
+      document.getElementById("btn-" + id).classList.add("bg-white/10");
+    });
+    document.getElementById("btn-" + section).classList.remove("bg-white/10");
+    document.getElementById("btn-" + section).classList.add("bg-white/20");
+    if (section === "incrustar") {
+      cargarNiveles();
+    }
+    if (section === "archivos") {
+       cargarMisDocumentos();
+    }
+    if (section === "eventos") {
+      cargarMisEventos();
+    }
+  }
+
+  function tlpTag(level) {
+    if (level === 'RED') return '<span class="tag tag-red">RED</span>';
+    if (level === 'GREEN') return '<span class="tag tag-green">GREEN</span>';
+    return '<span class="tag tag-white">WHITE</span>';
+  }
+
+  function estadoTag(estado) {
+    if (estado === 'ACTIVO') return '<span class="tag tag-green">ACTIVO</span>';
+    if (estado === 'COMPROMETIDO') return '<span class="tag tag-red">COMPROMETIDO</span>';
+    if (estado === 'REVOCADO') return '<span class="tag tag-red">REVOCADO</span>';
+    return `<span class="tag tag-white">${estado || 'N/A'}</span>`;
+  }
+  function openLogoutModal() {
+    document.getElementById("logoutModal").classList.remove("hidden");
+  }
+  function closeLogoutModal() {
+    document.getElementById("logoutModal").classList.add("hidden");
+  }
+  function logout() {
+    window.location.href = "index.html"; // pantalla de bienvenida
+  }
+  // cerrar modal click fuera
+  document.getElementById("logoutModal").addEventListener("click", function(e){
+    if(e.target === this) closeLogoutModal();
+  });
+  function cargarNiveles() {
+    const niveles = ["WHITE", "GREEN", "RED"];
+    const nivelUsuario = localStorage.getItem("nivel_tlp");
+    const select = document.getElementById("nivel_tlp");
+    if (!nivelUsuario) {
+      select.innerHTML = "<option>No hay nivel de usuario</option>";
+      return;
+    }
+    select.innerHTML = "";
+    niveles.forEach(nivel => {
+      if (niveles.indexOf(nivel) <= niveles.indexOf(nivelUsuario)) {
+        const option = document.createElement("option");
+        option.value = nivel;
+        option.textContent = nivel;
+        select.appendChild(option);
+      }
+    });
+  }
+  async function subir() {
+    const fileInput = document.getElementById("fileInput");
+    const file = fileInput.files[0];
+    if (!file) {
+      alert("Selecciona un archivo");
+      return;
+    }
+    const nivel = document.getElementById("nivel_tlp").value;
+    const formData = new FormData();
+    formData.append("pdfDoc", file);
+    formData.append("nivel_tlp", nivel);
+    formData.append("id_usuario", localStorage.getItem("id_usuario"));
+    const res = await fetch("http://localhost:3000/api/generate", {
+      method: "POST",
+      body: formData
+    });
+    if (!res.ok) {
+      const err = await res.text();
+      console.error(err);
+      alert("Error al generar PDF");
+      return;
+    }
+    const blob = await res.blob();
+    const idDocumento = res.headers.get("X-Document-Id");
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = file.name.replace(".pdf", "") + "_token.pdf";
+    a.click();
+    window.URL.revokeObjectURL(url);
+
+    if (idDocumento) {
+      localStorage.setItem("ultimo_documento_id", idDocumento);
+    }
+  }
+  async function cargarMisDocumentos() {
+    const id_usuario = localStorage.getItem("id_usuario");
+    const res = await fetch(`http://localhost:3000/api/documentos/usuario/${id_usuario}`);
+    const documentos = await res.json();
+    const tabla = document.getElementById("tablaMisDocumentos");
+    tabla.innerHTML = "";
+    documentos.forEach(doc => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${doc.id}</td>
+          <td>${doc.nombre}</td>
+          <td class="truncate max-w-xs">${doc.hash}</td>
+          <td>${tlpTag(doc.nivel_tlp)}</td>
+          <td>${doc.id_token}</td>
+          <td>${estadoTag(doc.estado)}</td>
+        </tr>
+      `;
+    });
+  }
+  async function cargarMisEventos() {
+    const id_usuario = localStorage.getItem("id_usuario");
+    const res = await fetch(`http://localhost:3000/api/eventos/usuario/${id_usuario}`);
+    const eventos = await res.json();
+    const tabla = document.getElementById("tablaMisEventos");
+    tabla.innerHTML = "";
+    eventos.forEach(e => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${e.id}</td>
+          <td class="py-2">${e.archivo}</td>
+          <td>${e.ip}</td>
+          <td>
+            <span class="px-2 py-1 rounded text-xs ${
+              e.tipo.includes('APERTURA')
+                ? 'bg-blue-100 text-blue-700'
+                : 'bg-gray-200 text-gray-600'
+            }">
+              ${e.tipo}
+            </span>
+          </td>
+          <td>${new Date(e.fecha).toLocaleString()}</td>
+        </tr>
+      `;
+    });
+  }
+
+  document.getElementById("agentRegisterForm").addEventListener("submit", async function(e) {
+    e.preventDefault();
+    const payload = {
+      enroll_token: document.getElementById("agent_enroll").value,
+      hostname: document.getElementById("agent_hostname").value,
+      ultima_ip: document.getElementById("agent_ip").value,
+      id_usuario: Number(localStorage.getItem("id_usuario"))
+    };
+
+    const status = document.getElementById("agentRegisterStatus");
+    const res = await fetch("http://localhost:3000/api/agent/register", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      status.textContent = `Error: ${data.error || "No se pudo registrar"}`;
+      status.className = "mt-3 text-sm text-red-700";
+      return;
+    }
+
+    status.textContent = `Agente registrado. Guarda esta API Key en tu agente local: ${data.api_key}`;
+    status.className = "mt-3 text-sm text-green-700";
+  });
+
+  window.onload = () => {
+    showSection("incrustar");
+  };
+</script>
+</body>
+</html>

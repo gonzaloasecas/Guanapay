@@ -1,0 +1,64 @@
+:root {
+  --guanapay-blue: #0d47a1;
+  --guanapay-blue-light: #42a5f5;
+  --guanapay-blue-dark: #08306d;
+}
+
+body {
+  background: linear-gradient(180deg, #f5f8ff 0%, #eef3ff 100%);
+}
+
+.glass-card {
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(13, 71, 161, 0.12);
+  box-shadow: 0 15px 40px rgba(13, 71, 161, 0.12);
+  backdrop-filter: blur(8px);
+}
+
+.brand-gradient {
+  background: linear-gradient(120deg, var(--guanapay-blue-dark), var(--guanapay-blue));
+}
+
+.btn-brand {
+  background: linear-gradient(135deg, var(--guanapay-blue), var(--guanapay-blue-light));
+  color: white;
+}
+
+.btn-brand:hover {
+  filter: brightness(1.03);
+}
+
+.btn-danger {
+  background: linear-gradient(135deg, #dc2626, #ef4444);
+  color: white;
+}
+
+.tag {
+  border-radius: 9999px;
+  padding: 0.2rem 0.55rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.tag-white {
+  background: #f5f5f5;
+  color: #374151;
+}
+
+.tag-green {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.tag-red {
+  background: #fee2e2;
+  color: #b91c1c;
+}
+
+.table-head {
+  background: rgba(13, 71, 161, 0.06);
+}
+
+.hidden-section {
+  display: none;
+}

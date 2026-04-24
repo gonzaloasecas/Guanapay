@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Guanapay - Admin</title>
+  <link rel="icon" href="img/logo.png" type="image/png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+
+<body class="font-sans min-h-screen">
+
+<header class="brand-gradient text-white py-4">
+  <div class="max-w-7xl mx-auto px-4 flex items-center justify-between gap-3 flex-wrap">
+    <div class="flex items-center gap-3">
+      <img src="img/logo.png" class="w-10 h-10" alt="Logo Guanapay">
+      <div>
+        <div class="font-semibold text-lg">Panel del Administrador</div>
+        <div class="text-xs opacity-85">Orquestación, auditoría y respuesta</div>
+      </div>
+    </div>
+
+    <nav class="flex gap-2 text-sm flex-wrap">
+      <button onclick="showSection('usuarios')" id="btn-usuarios" class="px-3 py-2 rounded-lg bg-white/20 hover:bg-white/30">Usuarios</button>
+      <button onclick="showSection('documentos')" id="btn-documentos" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Documentos</button>
+      <button onclick="showSection('eventos')" id="btn-eventos" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Eventos</button>
+      <button onclick="showSection('incidentes')" id="btn-incidentes" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Incidentes</button>
+      <button onclick="showSection('equipos')" id="btn-equipos" class="px-3 py-2 rounded-lg bg-white/10 hover:bg-white/20">Equipos</button>
+    </nav>
+
+    <button onclick="openLogoutModal()" class="btn-danger px-4 py-2 rounded-lg text-sm">Cerrar sesión</button>
+  </div>
+</header>
+
+<main class="max-w-7xl mx-auto px-4 py-6 space-y-6">
+  <section class="glass-card rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <h1 class="text-2xl font-bold text-[#0D47A1]">Centro de Control Guanapay</h1>
+      <p class="text-sm text-gray-600">Gestiona usuarios, integridad SHA-512, tokens e incidentes en intranet.</p>
+    </div>
+    <button onclick="runHashChecks()" class="btn-brand px-4 py-2 rounded-lg font-semibold">Forzar verificación de hash</button>
+  </section>
+
+  <section id="usuarios" class="section glass-card rounded-2xl p-6">
+    <div class="flex items-center justify-between gap-3 flex-wrap mb-4">
+      <h2 class="text-2xl font-bold text-[#0D47A1]">Gestión de Usuarios</h2>
+      <button onclick="openCreateUserModal()" class="btn-brand px-4 py-2 rounded-lg">Crear nuevo usuario</button>
+    </div>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Nombre</th>
+            <th class="py-2">Nivel TLP</th>
+            <th class="py-2">Rol</th>
+            <th class="py-2">Estado</th>
+            <th class="py-2">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaUsuarios"></tbody>
+      </table>
+    </div>
+  </section>
+  <section id="documentos" class="section hidden-section glass-card rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-[#0D47A1] mb-4">Documentos</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Nombre</th>
+            <th class="py-2">Propietario</th>
+            <th class="py-2">Hash</th>
+            <th class="py-2">Nivel TLP</th>
+            <th class="py-2">Token</th>
+            <th class="py-2">Estado</th>
+            <th class="py-2">Acciones</th>
+          </tr>
+        </thead>
+        <tbody id="tablaDocumentos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="eventos" class="section hidden-section glass-card rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-[#0D47A1] mb-4">Eventos</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Usuario</th>
+            <th class="py-2">Archivo</th>
+            <th class="py-2">IP</th>
+            <th class="py-2">Tipo</th>
+            <th class="py-2">Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="tablaEventos"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="incidentes" class="section hidden-section glass-card rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-[#0D47A1] mb-4">Incidentes</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Documento</th>
+            <th class="py-2">Equipo</th>
+            <th class="py-2">Severidad</th>
+            <th class="py-2">Motivo</th>
+            <th class="py-2">Estado</th>
+            <th class="py-2">Fecha</th>
+          </tr>
+        </thead>
+        <tbody id="tablaIncidentes"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="equipos" class="section hidden-section glass-card rounded-2xl p-6">
+    <h2 class="text-2xl font-bold text-[#0D47A1] mb-4">Equipos / Agentes</h2>
+    <div class="overflow-x-auto">
+      <table class="w-full text-left border-collapse text-sm">
+        <thead>
+          <tr class="table-head border-b">
+            <th class="py-2">ID</th>
+            <th class="py-2">Hostname</th>
+            <th class="py-2">IP</th>
+            <th class="py-2">Propietario</th>
+            <th class="py-2">TLP</th>
+            <th class="py-2">Última conexión</th>
+            <th class="py-2">Estado</th>
+          </tr>
+        </thead>
+        <tbody id="tablaEquipos"></tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<!-- MODAL LOGOUT -->
+<div id="logoutModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+  <div class="glass-card p-6 rounded-xl w-full max-w-md text-center">
+    <h2 class="text-xl font-bold text-[#0D47A1] mb-4">
+      ¿Estás seguro/a?
+    </h2>
+    <p class="text-gray-600 mb-6">
+      Se volverá a la pantalla de inicio.
+    </p>
+    <div class="flex justify-center gap-4">
+      <button onclick="closeLogoutModal()" class="px-4 py-2 rounded-lg bg-gray-200">
+        Cancelar
+      </button>
+      <button onclick="logout()" class="btn-danger px-4 py-2 rounded-lg">
+        Salir
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CREAR USUARIO -->
+<div id="createUserModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+  <div class="glass-card p-6 rounded-xl w-full max-w-md">
+    <h2 class="text-xl font-bold text-[#0D47A1] mb-4">
+      Crear usuario
+    </h2>
+    <form id="createUserForm" class="flex flex-col gap-4">
+      <input id="nombre" type="text" placeholder="Nombre" class="border p-2 rounded" required>
+      <!-- NIVEL TLP -->
+      <select id="nivel_tlp" class="border p-2 rounded" required>
+        <option value="">Seleccionar nivel TLP</option>
+        <option>GREEN</option>
+        <option>RED</option>
+        <option>WHITE</option>
+      </select>
+      <!-- ROL -->
+      <select id="rol" class="border p-2 rounded" required>
+        <option value="">Seleccionar rol</option>
+        <option>Admin</option>
+        <option>Usuario</option>
+      </select>
+      <input id="password" type="password" placeholder="Contraseña" class="border p-2 rounded" required>
+      <!-- BOTONES -->
+      <div class="flex justify-end gap-3 mt-4">
+        <button type="button" onclick="closeCreateUserModal()" 
+          class="px-4 py-2 bg-gray-300 rounded-lg">
+          Cancelar
+        </button>
+        <button type="submit"
+          class="px-4 py-2 bg-[#0D47A1] text-white rounded-lg">
+          Crear
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL EDITAR USUARIO -->
+<div id="editUserModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+  <div class="glass-card p-6 rounded-xl w-full max-w-md">
+    <h2 class="text-xl font-bold text-[#0D47A1] mb-4">
+      Editar usuario
+    </h2>
+    <form id="editUserForm" class="flex flex-col gap-4">
+      <input type="hidden" id="edit_id">
+      <input id="edit_nombre" type="text" class="border p-2 rounded" required>
+      <select id="edit_nivel_tlp" class="border p-2 rounded" required>
+        <option>WHITE</option>
+        <option>GREEN</option>
+        <option>RED</option>
+      </select>
+      <select id="edit_rol" class="border p-2 rounded" required>
+        <option>Admin</option>
+        <option>Usuario</option>
+      </select>
+      <input id="edit_password" type="password" class="border p-2 rounded" placeholder="Nueva contraseña">
+      <div class="flex justify-end gap-3 mt-4">
+        <button type="button" onclick="closeEditUserModal()" 
+          class="px-4 py-2 bg-gray-300 rounded-lg">
+          Cancelar
+        </button>
+        <button type="submit"
+          class="px-4 py-2 bg-[#0D47A1] text-white rounded-lg">
+          Guardar
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- MODAL ELIMINAR USUARIO -->
+<div id="deleteUserModal" class="hidden fixed inset-0 bg-black/50 flex items-center justify-center p-4">
+  <div class="glass-card p-6 rounded-xl w-full max-w-md text-center">
+    <h2 class="text-xl font-bold text-[#0D47A1] mb-4">
+      ¿Seguro/a de eliminar el usuario?
+    </h2>
+    <p class="text-gray-600 mb-6">
+      Esta acción no se puede deshacer.
+    </p>
+    <div class="flex justify-center gap-4">
+      <button onclick="closeDeleteUserModal()" class="px-4 py-2 rounded-lg bg-gray-300">
+        Cancelar
+      </button>
+      <button onclick="confirmDeleteUser()" class="px-4 py-2 rounded-lg bg-red-500 text-white">
+        Eliminar
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- JS -->
+<script>
+  function showSection(section) {
+    document.querySelectorAll(".section").forEach(s => s.classList.add("hidden-section"));
+    document.getElementById(section).classList.remove("hidden-section");
+    ["usuarios","documentos", "eventos", "incidentes", "equipos"].forEach(id => {
+      document.getElementById("btn-" + id).classList.remove("bg-white/20");
+      document.getElementById("btn-" + id).classList.add("bg-white/10");
+    });
+    document.getElementById("btn-" + section).classList.remove("bg-white/10");
+    document.getElementById("btn-" + section).classList.add("bg-white/20");
+    if (section === "usuarios") {
+      cargarUsuarios();
+    }
+    if (section === "documentos") {
+      cargarDocumentos();
+    }
+    if (section === "eventos") {
+      cargarEventos();
+    }
+    if (section === "incidentes") {
+      cargarIncidentes();
+    }
+    if (section === "equipos") {
+      cargarEquipos();
+    }
+  }
+  function openLogoutModal() {
+    document.getElementById("logoutModal").classList.remove("hidden");
+  }
+  function closeLogoutModal() {
+    document.getElementById("logoutModal").classList.add("hidden");
+  }
+  function logout() {
+    window.location.href = "index.html"; // pantalla de bienvenida
+  }
+  // cerrar modal click fuera
+  document.getElementById("logoutModal").addEventListener("click", function(e){
+    if(e.target === this) closeLogoutModal();
+  });
+  function openCreateUserModal() {
+    document.getElementById("createUserModal").classList.remove("hidden");
+  }
+  function closeCreateUserModal() {
+    document.getElementById("createUserModal").classList.add("hidden");
+  }
+  // cerrar modal click fuera
+  document.getElementById("createUserModal").addEventListener("click", function(e){
+    if(e.target === this) closeCreateUserModal();
+  });
+  // submit formulario crear usuario
+  document.getElementById("createUserForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+    const nombre = document.getElementById("nombre").value;
+    const nivel_tlp = document.getElementById("nivel_tlp").value;
+    const rol = document.getElementById("rol").value;
+    const password = document.getElementById("password").value;
+    await fetch('http://localhost:3000/api/usuarios', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ nombre, nivel_tlp, rol, password })
+    });
+    this.reset();
+    closeCreateUserModal();
+    cargarUsuarios(); //Refresca la tabla nueva
+  });
+
+  function tlpTag(level) {
+    if (level === 'RED') return '<span class="tag tag-red">RED</span>';
+    if (level === 'GREEN') return '<span class="tag tag-green">GREEN</span>';
+    return '<span class="tag tag-white">WHITE</span>';
+  }
+
+  function estadoTag(estado) {
+    if (estado === 'ACTIVO') return '<span class="tag tag-green">ACTIVO</span>';
+    if (estado === 'COMPROMETIDO') return '<span class="tag tag-red">COMPROMETIDO</span>';
+    if (estado === 'REVOCADO') return '<span class="tag tag-red">REVOCADO</span>';
+    return `<span class="tag tag-white">${estado || 'N/A'}</span>`;
+  }
+
+  async function cargarUsuarios() {
+    const res = await fetch('http://localhost:3000/api/usuarios');
+    const usuarios = await res.json();
+
+    const tabla = document.getElementById("tablaUsuarios");
+    tabla.innerHTML = "";
+    usuarios.forEach(u => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${u.id}</td>
+          <td>${u.nombre}</td>
+          <td>${tlpTag(u.nivel_tlp)}</td>
+          <td>${u.rol}</td>
+          <td>${estadoTag(u.estado)}</td>
+          <td class="flex gap-2">
+            <button onclick="openEditUserModal(${u.id}, '${u.nombre}', '${u.nivel_tlp}', '${u.rol}')" 
+              class="bg-yellow-400 hover:bg-yellow-500 px-3 py-1 rounded text-sm">
+              Editar
+            </button>
+            <button onclick="openDeleteUserModal(${u.id})" 
+              class="bg-red-500 hover:bg-red-600 text-white px-3 py-1 rounded text-sm">
+              Eliminar
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+  function openEditUserModal(id, nombre, nivel, rol) {
+    document.getElementById("editUserModal").classList.remove("hidden");
+    document.getElementById("edit_id").value = id;
+    document.getElementById("edit_nombre").value = nombre;
+    document.getElementById("edit_nivel_tlp").value = nivel;
+    document.getElementById("edit_rol").value = rol;
+  }
+
+  function closeEditUserModal() {
+    document.getElementById("editUserModal").classList.add("hidden");
+  }
+
+  // cerrar click fuera
+  document.getElementById("editUserModal").addEventListener("click", function(e){
+    if(e.target === this) closeEditUserModal();
+  });
+  document.getElementById("editUserForm").addEventListener("submit", async function(e){
+    e.preventDefault();
+
+    const id = document.getElementById("edit_id").value;
+    const nombre = document.getElementById("edit_nombre").value;
+    const nivel_tlp = document.getElementById("edit_nivel_tlp").value;
+    const rol = document.getElementById("edit_rol").value;
+    const password = document.getElementById("edit_password").value;
+    await fetch(`http://localhost:3000/api/usuarios/${id}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({ nombre, nivel_tlp, rol, password })
+    });
+    closeEditUserModal();
+    cargarUsuarios();
+  });
+  let userIdToDelete = null;
+  function openDeleteUserModal(id) {
+    userIdToDelete = id;
+    document.getElementById("deleteUserModal").classList.remove("hidden");
+  }
+  function closeDeleteUserModal() {
+    userIdToDelete = null;
+    document.getElementById("deleteUserModal").classList.add("hidden");
+  }
+  async function confirmDeleteUser() {
+    if (!userIdToDelete) return;
+    await fetch(`http://localhost:3000/api/usuarios/${userIdToDelete}`, {
+      method: 'DELETE'
+    });
+    closeDeleteUserModal();
+    cargarUsuarios();
+  }
+  document.getElementById("deleteUserModal").addEventListener("click", function(e){
+    if(e.target === this) closeDeleteUserModal();
+  });
+  async function cargarDocumentos() {
+    const res = await fetch('http://localhost:3000/api/documentos');
+    const documentos = await res.json();
+    const tabla = document.getElementById("tablaDocumentos");
+    tabla.innerHTML = "";
+    documentos.forEach(doc => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${doc.id}</td>
+          <td>${doc.nombre}</td>
+          <td>${doc.propietario || '-'}</td>
+          <td class="truncate max-w-xs">${doc.hash}</td>
+          <td>${tlpTag(doc.nivel_tlp)}</td>
+          <td>${doc.id_token}</td>
+          <td>${estadoTag(doc.estado)}</td>
+          <td>
+            <button onclick="revocarDocumento(${doc.id})" class="px-3 py-1 rounded text-white bg-red-600 hover:bg-red-700 text-xs">
+              Revocar
+            </button>
+          </td>
+        </tr>
+      `;
+    });
+  }
+  async function cargarEventos() {
+    const res = await fetch('http://localhost:3000/api/eventos');
+    const eventos = await res.json();
+    const tabla = document.getElementById("tablaEventos");
+    tabla.innerHTML = "";
+    eventos.forEach(e => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${e.id}</td>
+          <td>${e.usuario}</td>
+          <td>${e.archivo}</td>
+          <td>${e.ip}</td>
+          <td>
+            <span class="px-2 py-1 rounded text-xs ${
+              e.tipo.includes('APERTURA')
+                ? 'bg-blue-100 text-blue-700'
+                : 'bg-gray-200 text-gray-600'
+            }">
+              ${e.tipo}
+            </span>
+          </td>
+          <td>${new Date(e.fecha).toLocaleString()}</td>
+        </tr>
+      `;
+    });
+  }
+
+  async function cargarIncidentes() {
+    const res = await fetch('http://localhost:3000/api/incidentes');
+    const data = await res.json();
+    const tabla = document.getElementById('tablaIncidentes');
+    tabla.innerHTML = '';
+    data.forEach(i => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${i.id}</td>
+          <td>${i.documento || '-'}</td>
+          <td>${i.equipo || '-'}</td>
+          <td>${i.severidad}</td>
+          <td>${i.motivo}</td>
+          <td>${i.estado}</td>
+          <td>${new Date(i.created_at).toLocaleString()}</td>
+        </tr>
+      `;
+    });
+  }
+
+  async function cargarEquipos() {
+    const res = await fetch('http://localhost:3000/api/equipos');
+    const data = await res.json();
+    const tabla = document.getElementById('tablaEquipos');
+    tabla.innerHTML = '';
+    data.forEach(e => {
+      tabla.innerHTML += `
+        <tr class="border-b">
+          <td class="py-2">${e.id}</td>
+          <td>${e.hostname}</td>
+          <td>${e.ultima_ip || '-'}</td>
+          <td>${e.propietario || '-'}</td>
+          <td>${tlpTag(e.nivel_tlp || 'WHITE')}</td>
+          <td>${e.last_seen ? new Date(e.last_seen).toLocaleString() : '-'}</td>
+          <td>${estadoTag(e.estado)}</td>
+        </tr>
+      `;
+    });
+  }
+
+  async function runHashChecks() {
+    const res = await fetch('http://localhost:3000/api/hash-check/run', { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'No se pudo encolar la verificación');
+      return;
+    }
+    alert('Verificación de hash encolada correctamente');
+  }
+
+  async function revocarDocumento(id) {
+    if (!confirm('¿Revocar este documento y cifrar copias distribuidas?')) return;
+    const res = await fetch(`http://localhost:3000/api/documentos/${id}/revocar`, { method: 'POST' });
+    const data = await res.json();
+    if (!res.ok) {
+      alert(data.error || 'Error al revocar documento');
+      return;
+    }
+    cargarDocumentos();
+    cargarIncidentes();
+  }
+
+  window.onload = () => {
+    showSection("usuarios");
+  };
+</script>
+</body>
+</html>

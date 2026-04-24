@@ -1,0 +1,16 @@
+{
+  "serverUrl": "http://localhost:3000",
+  "enrollToken": "guanapay-enroll-local",
+  "apiKey": "",
+  "userId": 2,
+  "hostname": "VM-USR-01",
+  "ip": "192.168.56.21",
+  "pollIntervalMs": 10000,
+  "heartbeatIntervalMs": 30000,
+  "managedFiles": [
+    {
+      "documentId": 1,
+      "path": "C:/GuanapayDocs/informe_token.pdf"
+    }
+  ]
+}
